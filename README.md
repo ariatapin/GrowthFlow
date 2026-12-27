@@ -1,14 +1,22 @@
 # GrowthFlow
 
-GrowthFlow is a local CRM and marketing automation demo for Indonesian agencies. Follow a lead from an Instagram campaign to a closed deal, then trace the contract value back to the original inquiry.
+GrowthFlow is a local CRM and marketing automation demo for Indonesian agencies. Follow an Instagram inquiry through the sales pipeline, then trace the signed contract back to the campaign that brought the client in.
 
-[30-second video (MP4)](docs/demo/GrowthFlow.mp4) · [Interactive walkthrough](#project-demo) · [Setup](#installation-and-setup) · [Panduan Bahasa Indonesia](README.id.md)
+[30-second video (MP4)](docs/demo/GrowthFlow.mp4) · [Walkthrough](#project-demo) · [Architecture](#system-architecture) · [Setup](#installation-and-setup) · [Panduan Bahasa Indonesia](README.id.md)
 
 ![GrowthFlow sales dashboard showing the seven-day trend, follow-up agenda and active deals with fictional data](docs/qa/home.png)
 
-## Project overview
+## What happens when a client replies?
 
-A client replies one minute before a promotional email is due. Should the email still go out? GrowthFlow lets sales and marketing teams replay that decision, see why the automation stopped and find the next task.
+A manager approves a campaign. One minute before the scheduled email, the client replies to a proposal. GrowthFlow stops the follow-up, records the reason and gives the sales rep a task to read the reply. The demo clock lets you replay the same minute under different conditions.
+
+| Situation | Expected result | Implementation |
+| --- | --- | --- |
+| The client replies after the proposal | The scheduled job stops and the rep gets one reading task. | [Reply handler](server/reply.ts) |
+| Consent changes after approval | The job checks the current consent and blocks delivery. | [Eligibility checks](server/automation.ts) |
+| The job is processed again | Each job can have at most one simulated email. | [Database constraints](prisma/schema.prisma) |
+
+[Inspect the F13 tests](tests/core.test.ts) or [try the scenario](#project-demo).
 
 Switch roles across two sample workspaces. The interface uses Indonesian, rupiah and Jakarta time (WIB).
 
@@ -38,7 +46,7 @@ Switch roles across two sample workspaces. The interface uses Indonesian, rupiah
 | --- | --- |
 | [`app/`](app/) and [`ui/`](ui/) | Render the dashboard, inbox, pipeline and [inquiry form](app/demo/permintaan/page.tsx). |
 | [`POST /api`](app/api/route.ts) | Accept JSON actions, handle the demo session cookie and return results or validation errors. |
-| [`server/`](server/) | Check roles and ownership, validate actions and execute changes in Prisma transactions. Stale workspace revisions return HTTP 409. |
+| [`server/`](server/) | Check roles and ownership, validate actions and execute changes in Prisma transactions. [Stale workspace revisions](server/service.ts) return HTTP 409. |
 | [`lib/`](lib/) | Extract message details, evaluate segments and calculate reports from the data visible to each role. |
 | [Prisma schema](prisma/schema.prisma) | Relate contacts, leads, deals and jobs. Unique constraints limit each lead to one deal and each job to one simulated email. |
 
@@ -62,7 +70,7 @@ The [HTML prototype](GrowthFlow-Preview.html) guides the UI. The [verification m
 
 ## Installation and setup
 
-Use **Node.js 22.x (22.13 or newer)** and npm. Install both packages from the repository root. The root TypeScript build also checks the video source.
+Use **Node.js 22.x (22.13 or newer)** and npm. Run these commands from the repository root to install the app and the video project. The root TypeScript build also checks the video source.
 
 ```sh
 npm ci --ignore-scripts
@@ -87,6 +95,8 @@ npm run dev
 Open [127.0.0.1:3000](http://127.0.0.1:3000/). If the port is busy, run `npm run dev -- --port 3010`. To serve the optimized build locally, stop the dev server, run `npm run build`, then `npm start`.
 
 ### Verification
+
+Stop the development server before building. Run the following checks from the repository root.
 
 ```sh
 npm run lint
