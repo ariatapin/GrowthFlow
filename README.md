@@ -28,7 +28,7 @@ Switch roles across two sample workspaces. The interface uses Indonesian, rupiah
 | --- | --- |
 | Web application | Next.js 16 App Router, React 19, TypeScript 5.9 |
 | Interface | Tailwind CSS 3, custom CSS, Lucide, Recharts, locally hosted Inter |
-| Data and validation | SQLite, Prisma 6, Zod 3 |
+| Data and validation | SQLite, Prisma 6, Zod 4 |
 | Verification | ESLint, Vitest, Playwright, axe-core |
 | Product video | [Remotion 4 project](growthflow-video/README.md) with its own lockfile |
 
@@ -79,6 +79,8 @@ npm run setup
 ```
 
 Setup generates Prisma Client, [initializes SQLite](prisma/migrations/001_init/migration.sql) and seeds the demo. Rerunning it preserves your work. The first install needs access to npm and Prisma engine downloads. Windows x64 scripts use the optional bundled Node 22 runtime when available.
+
+The dependency overrides in [`package.json`](package.json) apply only to `@prisma/config` 6.19.3. They pin `deepmerge-ts` and `effect` to patched versions. Recheck those pins when upgrading Prisma.
 
 ## Environment configuration
 
