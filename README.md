@@ -66,7 +66,6 @@ The [HTML prototype](GrowthFlow-Preview.html) guides the UI. The [verification m
 
 - Review dependency advisories and add authenticated accounts and workspace membership controls before considering shared hosting.
 - Extend keyboard and screen-reader testing beyond automated browser checks.
-- Run the existing checks in CI with a fresh SQLite database.
 
 ## Installation and setup
 
@@ -96,11 +95,14 @@ Open [127.0.0.1:3000](http://127.0.0.1:3000/). If the port is busy, run `npm run
 
 ### Verification
 
-Stop the development server before building. Run the following checks from the repository root.
+[GitHub Actions](.github/workflows/ci.yml) runs these checks on pull requests targeting `main` and on pushes to `main`. Each run starts with a fresh SQLite database and tests the demo in Chromium. No external messaging services or credentials are needed.
+
+For local verification, stop the development server before building. Run the following checks from the repository root.
 
 ```sh
 npm run lint
 npm run typecheck
+npm --prefix growthflow-video run typecheck
 npm test
 npm run build
 npm run test:e2e
