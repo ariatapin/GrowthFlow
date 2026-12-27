@@ -1,0 +1,79 @@
+{
+  "contract": "docs/MVP.md bagian Acuan antarmuka",
+  "targetViewports": [
+    "390x844",
+    "768x1024",
+    "1440x900"
+  ],
+  "accessibility": {
+    "status": "pass",
+    "evidence": "Edge dan axe-core pada sembilan bagian utama untuk Sales di desktop tidak melaporkan pelanggaran. Tab menampilkan fokus dan Escape menutup laci. Pembaca layar belum diuji."
+  },
+  "responsive": {
+    "status": "pass",
+    "evidence": "Lebar dokumen diperiksa untuk sembilan layar pada tiga ukuran. Uji ponsel juga berpindah dari antrean ke chat, profil dan kembali ke chat."
+  },
+  "contentStates": {
+    "loading": {
+      "status": "pass",
+      "evidence": "Playwright menahan respons API dan memeriksa posisi logo serta pesan Memuat ruang kerja di tengah layar pada tiga ukuran. Ringkasan muncul saat respons diteruskan."
+    },
+    "empty": {
+      "status": "pass",
+      "evidence": "Uji ponsel memeriksa kotak keluar kosong dan agenda kosong di Studio Sela."
+    },
+    "error": {
+      "status": "pass",
+      "evidence": "Pengiriman formulir kosong memunculkan peringatan dan penanda isian wajib."
+    },
+    "partial": {
+      "status": "pass",
+      "evidence": "Tingkat kemenangan Studio Sela berupa tanda pisah karena belum ada hasil. Harga awal Rani tetap kosong sesudah konfirmasi anggaran."
+    },
+    "success": {
+      "status": "pass",
+      "evidence": "Tiga skenario Rani memeriksa kotak keluar setelah refresh dan penutupan dengan kontrak 12 juta pada skenario utama."
+    },
+    "permission": {
+      "status": "pass",
+      "evidence": "Akses Kampanye sebagai Sales menampilkan petunjuk untuk memilih Marketing atau Manajer. Profil chat membedakan agen dan pemilik prospek."
+    }
+  },
+  "renderedEvidence": [
+    {
+      "viewport": "390x844",
+      "artifact": "390.png",
+      "observation": "Laci menggantikan sidebar. Empat indikator dalam dua kolom. Agenda ditempatkan sebelum grafik. Gulir tabel tetap di dalam panel."
+    },
+    {
+      "viewport": "768x1024",
+      "artifact": "768.png",
+      "observation": "Agenda, diagram dan tabel tersusun vertikal. Pemilih identitas berada dalam laci navigasi."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "1440.png",
+      "observation": "Sidebar tetap, empat indikator sejajar serta agenda dan grafik harian berdampingan. Tabel peluang dan diagram sumber berada di bawahnya."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "profil-chat.png",
+      "observation": "Panel profil tunggal dengan tombol kembali ke chat. Catatan internal tersembunyi dari tampilan pelanggan."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "memuat-390.png",
+      "observation": "Logo dan pesan pemuatan berada di tengah layar ponsel."
+    },
+    {
+      "viewport": "768x1024",
+      "artifact": "memuat-768.png",
+      "observation": "Logo dan pesan tetap di tengah saat tinggi layar berubah."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "memuat.png",
+      "observation": "Logo dan pesan pemuatan terpusat dengan ruang atas dan bawah yang sama."
+    }
+  ]
+}

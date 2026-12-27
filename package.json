@@ -1,0 +1,46 @@
+{
+  "name": "growthflow",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "setup": "node scripts/run.mjs setup",
+    "dev": "node scripts/run.mjs dev",
+    "start": "node scripts/run.mjs start",
+    "lint": "node scripts/run.mjs lint",
+    "typecheck": "node scripts/run.mjs typecheck",
+    "test": "node scripts/run.mjs test",
+    "test:e2e": "node scripts/run.mjs test:e2e",
+    "build": "node scripts/run.mjs build",
+    "demo:reset": "node scripts/run.mjs demo:reset"
+  },
+  "optionalDependencies": {
+    "node-win-x64": "^22.22.0"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.0",
+    "next": "^16.1.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "lucide-react": "^0.555.0",
+    "recharts": "^3.5.1",
+    "zod": "3.25.76",
+    "@fontsource-variable/plus-jakarta-sans": "^5.2.5"
+  },
+  "devDependencies": {
+    "prisma": "6.19.0",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@playwright/test": "^1.56.1",
+    "axe-core": "^4.10.3",
+    "typescript": "5.9.3",
+    "tailwindcss": "3.4.19",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.41",
+    "vitest": "^3.2.4",
+    "tsx": "^4.20.6",
+    "eslint": "^9.39.0",
+    "eslint-config-next": "^16.1.0",
+    "prettier": "^3.6.2"
+  }
+}

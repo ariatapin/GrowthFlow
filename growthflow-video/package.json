@@ -1,0 +1,27 @@
+{
+  "name": "growthflow-video",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/run.mjs studio",
+    "render": "node scripts/run.mjs render",
+    "thumbnail": "node scripts/run.mjs thumbnail",
+    "typecheck": "node scripts/run.mjs typecheck",
+    "review": "node scripts/run.mjs review",
+    "verify": "node scripts/verify.mjs",
+    "capture": "node scripts/capture.mjs"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.409",
+    "@remotion/media": "4.0.409",
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "lucide-react": "0.555.0",
+    "playwright": "1.56.1",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.409",
+    "typescript": "5.9.3"
+  }
+}

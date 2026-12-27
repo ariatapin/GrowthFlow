@@ -1,0 +1,5 @@
+.capture-*/
+.review/
+/audio.json
+/public/audio/*
+!/public/audio/.gitkeep

@@ -1,0 +1,396 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:../.local/growthflow.db"
+}
+
+model Workspace {
+  id                      String       @id @default(cuid())
+  name                    String
+  now                     String
+  revision                Int          @default(0)
+  listMemberworkspace     Member[]     @relation("Memberworkspace")
+  listSessionworkspace    Session[]    @relation("Sessionworkspace")
+  listCompanyworkspace    Company[]    @relation("Companyworkspace")
+  listContactworkspace    Contact[]    @relation("Contactworkspace")
+  listLeadworkspace       Lead[]       @relation("Leadworkspace")
+  listConsentworkspace    Consent[]    @relation("Consentworkspace")
+  listChatworkspace       Chat[]       @relation("Chatworkspace")
+  listMessageworkspace    Message[]    @relation("Messageworkspace")
+  listSuggestionworkspace Suggestion[] @relation("Suggestionworkspace")
+  listDealworkspace       Deal[]       @relation("Dealworkspace")
+  listStageworkspace      Stage[]      @relation("Stageworkspace")
+  listTaskworkspace       Task[]       @relation("Taskworkspace")
+  listSegmentworkspace    Segment[]    @relation("Segmentworkspace")
+  listCampaignworkspace   Campaign[]   @relation("Campaignworkspace")
+  listEditionworkspace    Edition[]    @relation("Editionworkspace")
+  listRecipientworkspace  Recipient[]  @relation("Recipientworkspace")
+  listJobworkspace        Job[]        @relation("Jobworkspace")
+  listMailworkspace       Mail[]       @relation("Mailworkspace")
+  listEventworkspace      Event[]      @relation("Eventworkspace")
+}
+
+model Member {
+  id                  String    @id @default(cuid())
+  name                String
+  role                String
+  active              Boolean   @default(true)
+  demo                Boolean   @default(true)
+  email               String?
+  workspaceId         String
+  workspace           Workspace @relation("Memberworkspace", fields: [workspaceId], references: [id], onDelete: Cascade)
+  listSessionmember   Session[] @relation("Sessionmember")
+  listLeadowner       Lead[]    @relation("Leadowner")
+  listChatagent       Chat[]    @relation("Chatagent")
+  listMessageauthor   Message[] @relation("Messageauthor")
+  listDealowner       Deal[]    @relation("Dealowner")
+  listTaskowner       Task[]    @relation("Taskowner")
+  listEditionreviewer Edition[] @relation("Editionreviewer")
+  listEditionauthor   Edition[] @relation("Editionauthor")
+  listEventactor      Event[]   @relation("Eventactor")
+
+  @@index([workspaceId])
+}
+
+model Session {
+  id          String    @id @default(cuid())
+  expires     Float
+  workspaceId String
+  workspace   Workspace @relation("Sessionworkspace", fields: [workspaceId], references: [id], onDelete: Cascade)
+  memberId    String
+  member      Member    @relation("Sessionmember", fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+}
+
+model Company {
+  id                 String    @id @default(cuid())
+  name               String
+  sector             String    @default("")
+  archived           Boolean   @default(false)
+  workspaceId        String
+  workspace          Workspace @relation("Companyworkspace", fields: [workspaceId], references: [id], onDelete: Cascade)
+  listContactcompany Contact[] @relation("Contactcompany")
+
+  @@index([workspaceId])
+}
+
+model Contact {
+  id                   String      @id @default(cuid())
+  name                 String
+  email                String
+  phone                String
+  emailKey             String
+  phoneKey             String
+  archived             Boolean     @default(false)
+  source               String
+  campaign             String
+  lastAt               String?
+  workspaceId          String
+  workspace            Workspace   @relation("Contactworkspace", fields: [workspaceId], references: [id], onDelete: Cascade)
+  companyId            String?
+  company              Company?    @relation("Contactcompany", fields: [companyId], references: [id], onDelete: Cascade)
+  listLeadcontact      Lead[]      @relation("Leadcontact")
+  listConsentcontact   Consent[]   @relation("Consentcontact")
+  listChatcontact      Chat[]      @relation("Chatcontact")
+  listRecipientcontact Recipient[] @relation("Recipientcontact")
+  listMailcontact      Mail[]      @relation("Mailcontact")
+  listEventcontact     Event[]     @relation("Eventcontact")
+
+  @@index([workspaceId, emailKey])
+  @@index([workspaceId, phoneKey])
+  @@index([workspaceId])
+}
+
+model Lead {
+  id                 String       @id @default(cuid())
+  key                String
+  service            String
+  need               String
+  deadline           String       @default("")
+  budget             Float?
+  budgetText         String       @default("")
+  status             String       @default("Baru")
+  created            String
+  source             String
+  campaign           String
+  medium             String       @default("")
+  term               String       @default("")
+  content            String       @default("")
+  original           String
+  workspaceId        String
+  workspace          Workspace    @relation("Leadworkspace", fields: [workspaceId], references: [id], onDelete: Cascade)
+  contactId          String
+  contact            Contact      @relation("Leadcontact", fields: [contactId], references: [id], onDelete: Cascade)
+  ownerId            String?
+  owner              Member?      @relation("Leadowner", fields: [ownerId], references: [id], onDelete: Cascade)
+  listChatlead       Chat[]       @relation("Chatlead")
+  listSuggestionlead Suggestion[] @relation("Suggestionlead")
+  listDeallead       Deal[]       @relation("Deallead")
+
+  @@unique([workspaceId, key])
+  @@index([workspaceId])
+}
+
+model Consent {
+  id          String    @id @default(cuid())
+  channel     String
+  purpose     String    @default("Promosi")
+  granted     Boolean
+  at          String
+  seq         Int
+  source      String
+  version     String    @default("v1")
+  workspaceId String
+  workspace   Workspace @relation("Consentworkspace", fields: [workspaceId], references: [id], onDelete: Cascade)
+  contactId   String
+  contact     Contact   @relation("Consentcontact", fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@index([contactId, channel, seq])
+  @@index([workspaceId])
+}
+
+model Chat {
+  id              String    @id @default(cuid())
+  name            String
+  status          String    @default("Baru")
+  updated         String
+  workspaceId     String
+  workspace       Workspace @relation("Chatworkspace", fields: [workspaceId], references: [id], onDelete: Cascade)
+  agentId         String?
+  agent           Member?   @relation("Chatagent", fields: [agentId], references: [id], onDelete: Cascade)
+  contactId       String?
+  contact         Contact?  @relation("Chatcontact", fields: [contactId], references: [id], onDelete: Cascade)
+  leadId          String?
+  lead            Lead?     @relation("Chatlead", fields: [leadId], references: [id], onDelete: Cascade)
+  listMessagechat Message[] @relation("Messagechat")
+
+  @@index([workspaceId])
+}
+
+model Message {
+  id                    String       @id @default(cuid())
+  channel               String       @default("WhatsApp")
+  external              String?
+  kind                  String
+  body                  String
+  at                    String
+  seq                   Int
+  workspaceId           String
+  workspace             Workspace    @relation("Messageworkspace", fields: [workspaceId], references: [id], onDelete: Cascade)
+  chatId                String
+  chat                  Chat         @relation("Messagechat", fields: [chatId], references: [id], onDelete: Cascade)
+  authorId              String?
+  author                Member?      @relation("Messageauthor", fields: [authorId], references: [id], onDelete: Cascade)
+  listSuggestionmessage Suggestion[] @relation("Suggestionmessage")
+
+  @@unique([workspaceId, channel, external])
+  @@index([chatId, seq])
+  @@index([workspaceId])
+}
+
+model Suggestion {
+  id          String    @id @default(cuid())
+  field       String
+  quote       String
+  value       String
+  decision    String    @default("Usulan")
+  confirmed   String?
+  workspaceId String
+  workspace   Workspace @relation("Suggestionworkspace", fields: [workspaceId], references: [id], onDelete: Cascade)
+  leadId      String
+  lead        Lead      @relation("Suggestionlead", fields: [leadId], references: [id], onDelete: Cascade)
+  messageId   String?
+  message     Message?  @relation("Suggestionmessage", fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@unique([leadId, field])
+  @@index([workspaceId])
+}
+
+model Deal {
+  id                String      @id @default(cuid())
+  title             String
+  stage             String      @default("Penjajakan")
+  since             String
+  price             Float?
+  final             Float?
+  loss              String?
+  closed            String?
+  sent              String?
+  sentSeq           Int?
+  promise           String?
+  workspaceId       String
+  workspace         Workspace   @relation("Dealworkspace", fields: [workspaceId], references: [id], onDelete: Cascade)
+  leadId            String
+  lead              Lead        @relation("Deallead", fields: [leadId], references: [id], onDelete: Cascade)
+  ownerId           String
+  owner             Member      @relation("Dealowner", fields: [ownerId], references: [id], onDelete: Cascade)
+  listStagedeal     Stage[]     @relation("Stagedeal")
+  listTaskdeal      Task[]      @relation("Taskdeal")
+  listRecipientdeal Recipient[] @relation("Recipientdeal")
+  listJobdeal       Job[]       @relation("Jobdeal")
+
+  @@unique([leadId])
+  @@index([workspaceId])
+}
+
+model Stage {
+  id          String    @id @default(cuid())
+  stage       String
+  at          String
+  seq         Int
+  workspaceId String
+  workspace   Workspace @relation("Stageworkspace", fields: [workspaceId], references: [id], onDelete: Cascade)
+  dealId      String
+  deal        Deal      @relation("Stagedeal", fields: [dealId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+}
+
+model Task {
+  id          String    @id @default(cuid())
+  title       String
+  kind        String
+  due         String?
+  done        Boolean   @default(false)
+  key         String?   @unique
+  workspaceId String
+  workspace   Workspace @relation("Taskworkspace", fields: [workspaceId], references: [id], onDelete: Cascade)
+  dealId      String
+  deal        Deal      @relation("Taskdeal", fields: [dealId], references: [id], onDelete: Cascade)
+  ownerId     String
+  owner       Member    @relation("Taskowner", fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+}
+
+model Segment {
+  id                 String    @id @default(cuid())
+  name               String
+  service            String
+  source             String
+  stage              String
+  channel            String
+  campaign           String
+  version            Int       @default(1)
+  workspaceId        String
+  workspace          Workspace @relation("Segmentworkspace", fields: [workspaceId], references: [id], onDelete: Cascade)
+  listEditionsegment Edition[] @relation("Editionsegment")
+
+  @@index([workspaceId])
+}
+
+model Campaign {
+  id                  String    @id @default(cuid())
+  name                String
+  version             Int       @default(1)
+  workspaceId         String
+  workspace           Workspace @relation("Campaignworkspace", fields: [workspaceId], references: [id], onDelete: Cascade)
+  listEditioncampaign Edition[] @relation("Editioncampaign")
+
+  @@index([workspaceId])
+}
+
+model Edition {
+  id                   String      @id @default(cuid())
+  number               Int
+  subject              String
+  body                 String
+  segmentVersion       Int
+  status               String      @default("Draf")
+  reason               String?
+  reviewed             String?
+  workspaceId          String
+  workspace            Workspace   @relation("Editionworkspace", fields: [workspaceId], references: [id], onDelete: Cascade)
+  campaignId           String
+  campaign             Campaign    @relation("Editioncampaign", fields: [campaignId], references: [id], onDelete: Cascade)
+  segmentId            String
+  segment              Segment     @relation("Editionsegment", fields: [segmentId], references: [id], onDelete: Cascade)
+  reviewerId           String?
+  reviewer             Member?     @relation("Editionreviewer", fields: [reviewerId], references: [id], onDelete: Cascade)
+  authorId             String
+  author               Member      @relation("Editionauthor", fields: [authorId], references: [id], onDelete: Cascade)
+  listRecipientedition Recipient[] @relation("Recipientedition")
+  listJobedition       Job[]       @relation("Jobedition")
+  listMailedition      Mail[]      @relation("Mailedition")
+
+  @@unique([campaignId, number])
+  @@index([workspaceId])
+}
+
+model Recipient {
+  id          String    @id @default(cuid())
+  email       String
+  subject     String
+  body        String
+  workspaceId String
+  workspace   Workspace @relation("Recipientworkspace", fields: [workspaceId], references: [id], onDelete: Cascade)
+  editionId   String
+  edition     Edition   @relation("Recipientedition", fields: [editionId], references: [id], onDelete: Cascade)
+  dealId      String
+  deal        Deal      @relation("Recipientdeal", fields: [dealId], references: [id], onDelete: Cascade)
+  contactId   String
+  contact     Contact   @relation("Recipientcontact", fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@unique([editionId, contactId])
+  @@index([workspaceId])
+}
+
+model Job {
+  id          String    @id @default(cuid())
+  due         String
+  status      String    @default("Terjadwal")
+  reason      String    @default("")
+  decided     String?
+  workspaceId String
+  workspace   Workspace @relation("Jobworkspace", fields: [workspaceId], references: [id], onDelete: Cascade)
+  dealId      String
+  deal        Deal      @relation("Jobdeal", fields: [dealId], references: [id], onDelete: Cascade)
+  editionId   String?
+  edition     Edition?  @relation("Jobedition", fields: [editionId], references: [id], onDelete: Cascade)
+  listMailjob Mail[]    @relation("Mailjob")
+
+  @@unique([dealId])
+  @@index([workspaceId])
+}
+
+model Mail {
+  id          String    @id @default(cuid())
+  at          String
+  address     String
+  subject     String
+  body        String
+  workspaceId String
+  workspace   Workspace @relation("Mailworkspace", fields: [workspaceId], references: [id], onDelete: Cascade)
+  jobId       String
+  job         Job       @relation("Mailjob", fields: [jobId], references: [id], onDelete: Cascade)
+  editionId   String
+  edition     Edition   @relation("Mailedition", fields: [editionId], references: [id], onDelete: Cascade)
+  contactId   String
+  contact     Contact   @relation("Mailcontact", fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@unique([editionId, contactId])
+  @@unique([jobId])
+  @@index([workspaceId])
+}
+
+model Event {
+  id          String    @id @default(cuid())
+  kind        String
+  body        String
+  at          String
+  seq         Int
+  ref         String?
+  workspaceId String
+  workspace   Workspace @relation("Eventworkspace", fields: [workspaceId], references: [id], onDelete: Cascade)
+  contactId   String
+  contact     Contact   @relation("Eventcontact", fields: [contactId], references: [id], onDelete: Cascade)
+  actorId     String?
+  actor       Member?   @relation("Eventactor", fields: [actorId], references: [id], onDelete: Cascade)
+
+  @@index([contactId, seq])
+  @@index([workspaceId])
+}
